@@ -45,6 +45,13 @@ exported before the first `mix test` (a stale lock aborts on the optional
 PHOENIX_KIT_PATH=../phoenix_kit mix deps.get && PHOENIX_KIT_PATH=../phoenix_kit mix test
 ```
 
+`mix.lock` pins `phoenix_kit` at the floor of its requirement, so the suite
+proves the code against the oldest core it admits. A plain
+`mix deps.update --all` resolves the newest core instead; update with
+`PHOENIX_KIT_FLOOR=1 mix deps.update --all`, which makes `pk_dep/3` ask for
+exactly the floor (`== 3.5.0`) while every other dep moves.
+`test/core_pin_conformance_test.exs` fails on a lock off the floor.
+
 `mix test.setup` (`ecto.create`) and `mix test.reset` (`ecto.drop` + create) wrap the test database; `test_helper.exs` builds the schema on every boot.
 
 Repo-local aliases:

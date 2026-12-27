@@ -126,6 +126,20 @@ defmodule PhoenixKitHelloWorld.Web.HelloLiveTest do
       )
     end
 
+    test "the tone select offers exactly the schema's tones", %{conn: conn} do
+      scope = fake_scope(permissions: ["hello_world"])
+      {:ok, view, _html} = conn |> put_test_scope(scope) |> live("/admin/hello-world")
+
+      offered =
+        view
+        |> element(~s(#{@form} select[name="greeting[tone]"]))
+        |> render()
+        |> then(&Regex.scan(~r/<option[^>]*value="([^"]*)"/, &1, capture: :all_but_first))
+        |> List.flatten()
+
+      assert Enum.sort(offered) == Enum.sort(PhoenixKitHelloWorld.DemoGreeting.tones())
+    end
+
     test "a save that moves nothing logs nothing", %{conn: conn} do
       scope = fake_scope(permissions: ["hello_world"])
       {:ok, view, _html} = conn |> put_test_scope(scope) |> live("/admin/hello-world")

@@ -1,3 +1,39 @@
+## 0.5.0 - 2026-12-05
+
+### Changed
+
+- **⚠️ Requires `phoenix_kit >= 3.5.0 and < 4.0.0`** (was `>= 2.63.0`), the
+  ecosystem-wide minimum core. Feature detection and fallbacks that existed
+  only for older cores are gone; those calls now go to core directly.
+- `mix.lock` resolves `phoenix_kit` at the 3.5.0 floor again, so the suite
+  proves the code against the oldest core it admits. `PHOENIX_KIT_FLOOR=1 mix
+  deps.update --all` updates the other deps without moving core, and a
+  conformance test fails on a lock that leaves the floor.
+- Dependencies updated, including `db_connection` 2.10.3 (EEF-CVE-2026-133555).
+
+### Added
+
+- **Logging an update with what changed.** The Overview page has a greeting
+  form (`PhoenixKitHelloWorld.DemoGreeting`, an embedded schema with no
+  table). Saving it logs `hello_world.greeting_updated` with the changed
+  fields under `metadata["changes"]` (`%{"field" => %{"from" => _, "to" =>
+  _}}`). An unchanged save logs nothing, and the saved greeting advances only
+  after the log succeeds. Both form events re-check module access and reject
+  malformed params. The README and AGENTS.md document the `changes` pattern.
+- **Content-Security-Policy pattern.** `PhoenixKitHelloWorld.Web.CSP` gives
+  feature-detected access to core's `PhoenixKitWeb.CSP` nonces (`nonce/1`, and
+  `on_mount` for views embedded with `live_render/3`). On a core without nonce
+  support it does nothing. `ProjectHelloTabLive` restores its embed session's
+  nonces, and `test/csp_inline_tags_test.exs` fails on an inline
+  `<script>`/`<style>` without a nonce and on any inline event handler.
+  README section "Content-Security-Policy".
+
+### Fixed
+
+- The Events feed summarises entries with core's
+  `ActivityList.summarize_details/1`. Interpolating a `"changes"` diff map by
+  hand crashed the row.
+
 ## 0.4.0 - 2026-10-27
 
 ### Changed

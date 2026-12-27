@@ -46,6 +46,7 @@ defmodule PhoenixKitHelloWorld.DemoGreeting do
   end
 
   @doc "Before and after values for the two public demo fields that changed."
+  @spec activity_changes(Ecto.Changeset.t()) :: %{String.t() => %{String.t() => String.t()}}
   def activity_changes(changeset) do
     for {field, value} <- Map.take(changeset.changes, [:text, :tone]), into: %{} do
       {Atom.to_string(field), %{"from" => Map.fetch!(changeset.data, field), "to" => value}}

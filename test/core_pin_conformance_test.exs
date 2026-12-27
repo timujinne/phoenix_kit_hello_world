@@ -41,6 +41,27 @@ defmodule PhoenixKitHelloWorld.CorePinConformanceTest do
     end
   end
 
+  # "The core floor is what the code may use" holds only while the suite runs on
+  # the floor. A plain `mix deps.update --all` silently resolves the newest core,
+  # after which a call into a newer core API passes here and crashes a host that
+  # runs the floor. Skipped under PHOENIX_KIT_PATH, which is unreleased core.
+  test "mix.lock resolves the core floor, so the suite proves the code against it" do
+    if System.get_env("PHOENIX_KIT_PATH") do
+      :ok
+    else
+      [_match, floor] = Regex.run(~r/>=\s*(\d+\.\d+\.\d+)/, committed_requirement())
+      {lock, _binding} = Code.eval_file("mix.lock")
+      locked = lock |> Map.fetch!(:phoenix_kit) |> elem(2)
+
+      assert locked == floor, """
+      mix.lock resolves phoenix_kit #{locked}, not the floor #{floor}.
+
+      Re-pin it with `PHOENIX_KIT_FLOOR=1 mix deps.get` (and update other deps
+      with `PHOENIX_KIT_FLOOR=1 mix deps.update --all`), then run the suite.
+      """
+    end
+  end
+
   # Resolution order matters. `Mix.Project.config()` is exact, but it reports the
   # dep as it resolved THIS run — and `pk_dep/3` rewrites it to a `path:` tuple
   # whenever PHOENIX_KIT_PATH is exported, which is the workspace's sanctioned way

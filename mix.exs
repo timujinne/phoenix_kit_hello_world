@@ -1,7 +1,7 @@
 defmodule PhoenixKitHelloWorld.MixProject do
   use Mix.Project
 
-  @version "0.4.0"
+  @version "0.5.0"
   @source_url "https://github.com/BeamLabEU/phoenix_kit_hello_world"
 
   def project do
@@ -67,13 +67,29 @@ defmodule PhoenixKitHelloWorld.MixProject do
   # local checkout, export <APP>_PATH — e.g. PHOENIX_KIT_PATH=../phoenix_kit or
   # PHOENIX_KIT_AI_PATH=../phoenix_kit_ai. Unset => the published pin, so
   # mix hex.publish is unaffected.
+  #
+  # <APP>_FLOOR=1 resolves exactly the requirement's floor (`>= 3.5.0 and …`
+  # becomes `== 3.5.0`). mix.lock pins core at the floor so the suite proves
+  # the code against the oldest core it admits; a plain `mix deps.update --all`
+  # moves it off. Update with `PHOENIX_KIT_FLOOR=1 mix deps.update --all`
+  # instead (test/core_pin_conformance_test.exs fails on a lock off the floor).
   defp pk_dep(app, requirement, opts \\ []) do
-    env_var = String.upcase(Atom.to_string(app)) <> "_PATH"
+    prefix = String.upcase(Atom.to_string(app))
 
-    case System.get_env(env_var) do
+    requirement =
+      if System.get_env(prefix <> "_FLOOR"), do: floor_of(requirement), else: requirement
+
+    case System.get_env(prefix <> "_PATH") do
       nil when opts == [] -> {app, requirement}
       nil -> {app, requirement, opts}
       path -> {app, [path: path, override: true] ++ opts}
+    end
+  end
+
+  defp floor_of(requirement) do
+    case Regex.run(~r/>=\s*(\d+\.\d+\.\d+)/, requirement) do
+      [_match, floor] -> "== " <> floor
+      nil -> requirement
     end
   end
 

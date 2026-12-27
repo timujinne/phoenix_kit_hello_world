@@ -7,3 +7,9 @@
 - Both form events require string values for the two submitted fields. The existing malformed-event test covers each field and handler.
 
 Verified with the committed Hex lock and PostgreSQL. All 247 tests passed and `mix precommit` succeeded.
+
+## Claude review fixes
+
+- `mix.lock` resolves `phoenix_kit` 3.5.0 again, so the suite proves the code against the floor. All 247 tests passed at 3.5.0 before the re-pin. `PHOENIX_KIT_FLOOR=1 mix deps.update --all` updates the other deps and holds core at the floor. A conformance test fails when the lock leaves the floor.
+- The tone options come from `DemoGreeting.tones/0`, and a test locks the two together.
+- A failed greeting log writes its reason to the logs. The update snippet uses the greeting's resource type. `activity_changes/1` has a `@spec`.

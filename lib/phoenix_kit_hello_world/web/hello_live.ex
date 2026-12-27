@@ -84,7 +84,7 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
       "hello_world",
       "hello_world.greeting_updated",
       PhoenixKitWeb.Actor.opts(socket) ++
-        [resource_type: "hello_world", resource_uuid: greeting.uuid, metadata: %{"changes" => changes}]
+        [resource_type: "hello_world_greeting", resource_uuid: greeting.uuid, metadata: %{"changes" => changes}]
     )
   end
   """
@@ -268,7 +268,9 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
          )
          |> put_flash(:info, gettext("Greeting saved — the Events tab shows what changed."))}
 
-      {:error, _reason} ->
+      {:error, reason} ->
+        Logger.warning("[HelloWorld] Failed to log greeting update: #{inspect(reason)}")
+
         {:noreply,
          socket
          |> assign(:greeting_form, to_form(changeset, as: :greeting))
@@ -279,8 +281,13 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
   defp greeting_form(greeting),
     do: greeting |> DemoGreeting.changeset(%{}) |> to_form(as: :greeting)
 
-  defp tone_options,
-    do: [{gettext("Casual"), "casual"}, {gettext("Formal"), "formal"}]
+  # The values come from the schema's own list, so the form cannot offer a
+  # tone `validate_inclusion/3` refuses. A tone added there without a label
+  # here fails the page render loudly instead of showing a raw value.
+  defp tone_options, do: Enum.map(DemoGreeting.tones(), &{tone_label(&1), &1})
+
+  defp tone_label("casual"), do: gettext("Casual")
+  defp tone_label("formal"), do: gettext("Formal")
 
   # ── Activity logging ────────────────────────────────────────────
 
